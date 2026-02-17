@@ -1004,14 +1004,77 @@ smbmap -H <RHOST> -u '<USER>' -p '<PASSWORD>' -R --depth 5
 **Null session attempt:**
 
 ```bash
+# === Interactive Mode ===
 # Null session connect to RPC endpoint (no user, no password)
 rpcclient -U "" -N <RHOST>
+# Then run commands like: enumdomusers, querydispinfo, etc.
 
+# === User Enumeration ===
 # Enumerate domain users via RPC using null session
-rpcclient -U "" <RHOST> -N -c "enumdomusers"
+rpcclient -U "" -N <RHOST> -c "enumdomusers"
 
+# Query detailed user information (more verbose than enumdomusers)
+rpcclient -U "" -N <RHOST> -c "querydispinfo"
+
+# Get info about a specific user by RID
+rpcclient -U "" -N <RHOST> -c "queryuser <RID>"
+
+# Enumerate users with additional details
+rpcclient -U "" -N <RHOST> -c "enumdomusers" | grep -oP '\[.*?\]' | grep "0x" | tr -d '[]' | while read rid; do rpcclient -U "" -N <RHOST> -c "queryuser $rid"; done
+
+# === Group Enumeration ===
 # Enumerate domain groups via RPC using null session
-rpcclient -U "" <RHOST> -N -c "enumdomgroups"
+rpcclient -U "" -N <RHOST> -c "enumdomgroups"
+
+# Query group information by RID
+rpcclient -U "" -N <RHOST> -c "querygroup <RID>"
+
+# Query group members
+rpcclient -U "" -N <RHOST> -c "querygroupmem <RID>"
+
+# Enumerate alias (local) groups
+rpcclient -U "" -N <RHOST> -c "enumalsgroups builtin"
+rpcclient -U "" -N <RHOST> -c "enumalsgroups domain"
+
+# Query alias members
+rpcclient -U "" -N <RHOST> -c "queryaliasmem builtin <RID>"
+
+# === Domain Information ===
+# Get domain information
+rpcclient -U "" -N <RHOST> -c "querydominfo"
+
+# Get domain SID
+rpcclient -U "" -N <RHOST> -c "lsaenumsid"
+
+# Lookup names to SIDs
+rpcclient -U "" -N <RHOST> -c "lookupnames <username>"
+
+# Lookup SIDs to names
+rpcclient -U "" -N <RHOST> -c "lookupsids <SID>"
+
+# === Server Information ===
+# Get server info
+rpcclient -U "" -N <RHOST> -c "srvinfo"
+
+# Enumerate shares
+rpcclient -U "" -N <RHOST> -c "netshareenum"
+rpcclient -U "" -N <RHOST> -c "netshareenumall"
+
+# Get share info
+rpcclient -U "" -N <RHOST> -c "netsharegetinfo <sharename>"
+
+# === Password Policy ===
+# Get password policy information
+rpcclient -U "" -N <RHOST> -c "getdompwinfo"
+
+# === Printer Enumeration ===
+# Enumerate printers
+rpcclient -U "" -N <RHOST> -c "enumprinters"
+
+# === Batch Commands ===
+# Run multiple commands at once
+rpcclient -U "" -N <RHOST> -c "enumdomusers;enumdomgroups;querydominfo;getdompwinfo"
+
 ```
 
 ### 5.2 Permissions and content sweep
